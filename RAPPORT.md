@@ -42,14 +42,17 @@ Règles activées et justification :
 **Preuve de la modification**
 ![Preuve](images/preuve.png) 
 
+**Vérification python**
+![vérification](images/verif.png) 
+
 ### 4. Premier pipeline CI
 
 **Preuve de l'exécution réussie du pipeline :**
 
 ![Exécution réussie du pipeline CI](images/pipeline-ci-succes.png)
 
-**Durée totale du job :**  
-**Durée de l'étape `pip install` :**
+**Durée totale du job :10s**  
+**Durée de l'étape `pip install` : 3s**
 
 ### 5. Échec volontaire du test
 
