@@ -38,6 +38,10 @@ Règles activées et justification :
 
 ![Pull Request priorité](images/pull-request-priorite.png)
 
+### 3.1 Pull resquest modification python
+**Preuve de la modification**
+![Preuve](images/preuve.png) 
+
 ### 4. Premier pipeline CI
 
 **Preuve de l'exécution réussie du pipeline :**
