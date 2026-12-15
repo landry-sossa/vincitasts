@@ -42,6 +42,9 @@ Règles activées et justification :
 **Preuve de la modification**
 ![Preuve](images/preuve.png) 
 
+**Vérification python**
+![vérification](images/verif.png) 
+
 ### 4. Premier pipeline CI
 
 **Preuve de l'exécution réussie du pipeline :**
