@@ -1,0 +1,26 @@
+site_name: Pipeline | L. SOSSA
+site_description: Documentation technique du pipeline CI/CD
+site_author: Landry SOSSA
+
+theme:
+  name: readthedocs
+  highlightjs: true
+
+nav:
+  - Retour au Portfolio: https://landry-sossa.github.io/
+  - Accueil: index.md
+  - Pipeline CI/CD: pipeline.md
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+  - tables
+  - fenced_code
+
+# plugins:
+#   - with-pdf:
+#       output_path: pdf/pipeline-documentation.pdf
