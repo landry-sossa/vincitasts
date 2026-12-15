@@ -8,12 +8,27 @@ def test_create_and_list(client):
     resp = client.post("/tasks", json={"title": "Écrire le pipeline"})
     assert resp.status_code == 201
     assert resp.get_json()["done"] is False
+    assert resp.get_json()["priority"] == "normale"
     tasks = client.get("/tasks").get_json()
     assert [t["title"] for t in tasks] == ["Écrire le pipeline"]
 
 
 def test_title_required(client):
     resp = client.post("/tasks", json={"title": "  "})
+    assert resp.status_code == 400
+
+
+def test_priority_defaults_to_normale(client):
+    resp = client.post("/tasks", json={"title": "Préparer la revue"})
+    assert resp.status_code == 201
+    assert resp.get_json()["priority"] == "normale"
+
+
+def test_invalid_priority_is_rejected(client):
+    resp = client.post(
+        "/tasks",
+        json={"title": "Préparer la revue", "priority": "urgent"},
+    )
     assert resp.status_code == 400
 
 
