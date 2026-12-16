@@ -13,10 +13,17 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      image_digest: ghcr.io/${{ steps.repo.outputs.name }}@${{ steps.push.outputs.digest }}
 
     steps:
       - name: Checkout du code
         uses: actions/checkout@v4
+
+      - name: Nom du dépôt en minuscules
+        id: repo
+        run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       - name: Installation de Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -38,6 +45,7 @@ jobs:
             type=semver,pattern={{version}}
 
       - name: Build et Push de l'image Docker
+        id: push
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -48,3 +56,65 @@ jobs:
             APP_VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy-recette:
+    name: Déploiement Recette
+    needs: image
+    runs-on: ubuntu-latest
+    environment: recette
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout des scripts
+        uses: actions/checkout@v4
+
+      - name: Connexion à GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Déploiement en recette
+        run: bash scripts/deploy.sh recette "${{ needs.image.outputs.image_digest }}"
+
+      - name: Test de fumée en recette
+        run: bash scripts/smoke-test.sh "${{ needs.image.outputs.version }}"
+
+  deploy-production:
+    name: Déploiement Production
+    needs: [image, deploy-recette]
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout des scripts
+        uses: actions/checkout@v4
+
+      - name: Connexion à GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Déploiement en production
+        run: bash scripts/deploy.sh production "${{ needs.image.outputs.image_digest }}"
+
+      - name: Test de fumée en production
+        run: bash scripts/smoke-test.sh "${{ needs.image.outputs.version }}"
+
+      - name: Résumé du déploiement
+        run: |
+          {
+            echo "### Déploiement Production réussi"
+            echo "- **Image :** \`${{ needs.image.outputs.image_digest }}\`"
+            echo "- **Version :** \`${{ needs.image.outputs.version }}\`"
+            echo "- **Commit :** \`${{ github.sha }}\`"
+            echo "- **Auteur :** @${{ github.actor }}"
+          } >> "$GITHUB_STEP_SUMMARY"
