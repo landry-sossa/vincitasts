@@ -24,13 +24,13 @@ Règles activées et justification :
 
 **Preuve :**
 
-![Règles de protection de la branche main](images/protection-branche-main.png)
+![Règles de protection de la branche main](images/refus-push-direct.png)
 
 ### 2. Refus du push direct
 
 **Preuve du refus :**
 
-![Refus du push direct sur la branche main](images/refus-push-direct.png)
+![Refus du push direct sur la branche main](images/protection-branche-main.png)
 
 ### 3. Pull Request et revue
 
@@ -60,9 +60,11 @@ Règles activées et justification :
 
 ![Échec volontaire du test](images/pipeline-ci-echec.png)
 
-**Temps écoulé entre le push et la détection de l'échec :**  
+**Temps écoulé entre le push et la détection de l'échec :5s**  
 
 **Pourquoi cette durée est-elle importante pour l'équipe ?**
+
+Cette durée est importante parce qu’elle mesure la rapidité du retour d’information donné aux développeurs. Plus elle est courte, plus l’équipe peut détecter rapidement une régression, corriger le problème avant la fusion et limiter le temps passé à rechercher la cause de l’erreur. À l’inverse, un pipeline lent ralentit les revues, les livraisons et la résolution des incidents.
 
 ### 6. Pipeline industrialisé
 
