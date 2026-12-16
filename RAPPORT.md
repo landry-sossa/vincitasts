@@ -216,6 +216,7 @@ Elle représente un incrément **mineur** SemVer : le champ `priority` ajoute un
 
 ![Release v1.1.0](images/jour2-release-v1.1.0.png)
 
+![Release v1.1.0](images/jour2-release.png)
 ### 7. Retour arrière
 
 Le workflow `.github/workflows/rollback.yml` peut être lancé manuellement avec une entrée obligatoire `version`. Il vérifie que l'image existe dans GHCR, la déploie dans l'environnement `production`, puis exécute un test de fumée avec la version demandée.

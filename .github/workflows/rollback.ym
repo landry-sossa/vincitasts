@@ -1,0 +1,52 @@
+name: Rollback production
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version cible à restaurer (ex: 1.0.0)"
+        required: true
+        type: string
+
+jobs:
+  rollback:
+    name: Rollback Production
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout des scripts
+        uses: actions/checkout@v4
+
+      - name: Connexion à GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tirage de l'image cible (échec si inexistante)
+        id: pull
+        run: |
+          REPO="${GITHUB_REPOSITORY,,}"
+          IMAGE="ghcr.io/${REPO}:${{ inputs.version }}"
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          docker pull "${IMAGE}"
+
+      - name: Déploiement de la version de secours
+        run: bash scripts/deploy.sh production "${{ steps.pull.outputs.image }}"
+
+      - name: Test de fumée sur la version restaurée
+        run: bash scripts/smoke-test.sh "${{ inputs.version }}"
+
+      - name: Résumé du rollback
+        run: |
+          {
+            echo "### Rollback Production réussi"
+            echo "- **Image restaurée :** \`${{ steps.pull.outputs.image }}\`"
+            echo "- **Version active :** \`${{ inputs.version }}\`"
+            echo "- **Déclenché par :** @${{ github.actor }}"
+          } >> "$GITHUB_STEP_SUMMARY"
