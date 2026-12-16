@@ -79,21 +79,18 @@ Règles activées et justification :
 | Exécution | Durée de `pip install` 3.11|  Durée de `pip install` 3.12|
 |---|---|---:|
 | Sans cache |7s |4s | 
-| Premier passage avec cache |3s | 3s|
-| Deuxième passage avec cache |3s | 3s|
+| Premier passage avec cache | | |
+| Deuxième passage avec cache | | |
 
 ![Preuve sans cache 3.11](images/sans_cache.png)
 
 ![Preuve sans cache 3.12](images/sans_cache1.png)
 
-![Preuve avec cache 3.12](images/cache.png)
 **Analyse :**
 
 ### 8. Checks obligatoires et blocage de la fusion
 
 **Preuve qu'une Pull Request avec un test en échec ne peut pas être fusionnée :**
-
-![MainRuleSet](images/chack.png)
 
 ![Blocage de la fusion avec un test en échec](images/blocage-pr-echec.png)
 
