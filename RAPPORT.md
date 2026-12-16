@@ -216,6 +216,7 @@ Elle représente un incrément **mineur** SemVer : le champ `priority` ajoute un
 
 ![Release v1.1.0](images/jour2-release-v1.1.0.png)
 
+![Release v1.1.0](images/jour2-release.png)
 ### 7. Retour arrière
 
 Le workflow `.github/workflows/rollback.yml` peut être lancé manuellement avec une entrée obligatoire `version`. Il vérifie que l'image existe dans GHCR, la déploie dans l'environnement `production`, puis exécute un test de fumée avec la version demandée.
@@ -224,10 +225,11 @@ Exercice d'incident réalisé pour la version `1.1.0` déclarée défectueuse :
 
 | Événement | Heure |
 |---|---:|
-| Décision de revenir à `1.0.0` | À renseigner |
-| Test de fumée réussi | À renseigner |
-| Temps de restauration | À renseigner |
+| Décision de revenir à `1.0.0` | `16:17:37 CET` (`15:17:37 UTC`) |
+| Test de fumée réussi | `16:19:12 CET` (`15:19:12 UTC`) |
+| Temps de restauration | `1 min 35 s` |
 
+![Evénement](images/ev.png)
 **Mesure :** temps de restauration = heure du test de fumée réussi - heure de la décision.
 
 **Capture du workflow de retour arrière :**
@@ -238,6 +240,10 @@ Deux actions peuvent réduire ce temps :
 
 1. réduire le délai d'attente d'approbation grâce à une astreinte ou un relecteur toujours disponible pour les retours arrière ;
 2. pré-tirer les images connues comme stables et automatiser le rollback après l'échec persistant du test de fumée.
+
+
+### Bonus
+
 
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
