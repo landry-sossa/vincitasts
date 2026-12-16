@@ -76,11 +76,15 @@ Règles activées et justification :
 
 ### 7. Cache des dépendances
 
-| Exécution | Durée de `pip install` |
-|---|---:|
-| Sans cache | |
-| Premier passage avec cache | |
-| Deuxième passage avec cache | |
+| Exécution | Durée de `pip install` 3.11|  Durée de `pip install` 3.12|
+|---|---|---:|
+| Sans cache |7s |4s | 
+| Premier passage avec cache | | |
+| Deuxième passage avec cache | | |
+
+![Preuve sans cache 3.11](images/sans_cache.png)
+
+![Preuve sans cache 3.12](images/sans_cache1.png)
 
 **Analyse :**
 
