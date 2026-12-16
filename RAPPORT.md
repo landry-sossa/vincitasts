@@ -180,18 +180,11 @@ Le pipeline utilise uniquement les permissions nécessaires :
 
 **Première version publiée :**
 
-```text
-Tag SemVer : 1.0.0
-Tag SHA : sha-xxxxxxx
-```
-
 **Digest de l'image `1.0.0` :**
 
 ```text
-À relever depuis GHCR : sha256:...
+À relever depuis GHCR : sha256:babaadf72d4eda26eaca1f1cbfca2396aaea231a1de866c966d68c02324deddc
 ```
-
-Un tag est un nom généralement mobile associé à une image, tandis qu'un digest `sha256` identifie de façon immuable le contenu exact du manifeste publié. Le déploiement doit donc utiliser le digest pour garantir qu'une recette et une production utilisent exactement la même image.
 
 **Preuve de publication GHCR :**
 
