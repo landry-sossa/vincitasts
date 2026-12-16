@@ -93,7 +93,7 @@ Cette durée est importante parce qu’elle mesure la rapidité du retour d’in
 ### 8. Checks obligatoires et blocage de la fusion
 
 **Preuve qu'une Pull Request avec un test en échec ne peut pas être fusionnée :**
-
+![Blocage de la fusion avec un test en échec](images/image.png)
 ![Blocage de la fusion avec un test en échec](images/blocage-pr-echec.png)
 
 ### 9. Badge CI
