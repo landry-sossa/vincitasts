@@ -243,7 +243,8 @@ Deux actions peuvent réduire ce temps :
 
 
 ### Bonus
-
+### création de docker compose et test
+![Docker compose test:](images/compose.png)
 
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
