@@ -255,4 +255,109 @@ voir : k8s/deployment.yaml
 
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
+### Étape 1 : Inventaire des secrets
+
+| Fichier et ligne | Règle gitleaks | Vrai secret ou faux positif ? | Justification |
+| :--- | :--- | :--- | :--- |
+| `app/config.py:9` (`STORAGE_ACCESS_KEY_ID`) | `aws-access-token` | Faux positif (TP) / Vrai secret en réel | Format identique à une clé d'accès AWS (`AKIA...`). Donnée fictive du TP, mais critique en production. |
+| `app/config.py:10` (`STORAGE_SECRET_ACCESS_KEY`) | `generic-api-key` | Faux positif (TP) / Vrai secret en réel | Chaîne à forte entropie (`5.13`) associée à un nom de variable sensible (`SECRET_ACCESS_KEY`). |
+
+**Alertes `B105` relevées par Bandit (`bandit -r app wsgi.py`) :**
+- `app/config.py:8` : `SECRET_KEY = "vinci-super-secret-key-2026"` (Low)
+- `app/config.py:10` : `STORAGE_SECRET_ACCESS_KEY = "<REDACTED>"` (Low)
+
+**Comparaison gitleaks vs Bandit :**
+Les deux outils ne trouvent pas exactement les mêmes choses car ils n'utilisent pas la même méthode. `gitleaks` détecte les secrets par motifs connus et entropie dans l'historique Git (il repère la clé AWS ligne 9 et le secret à forte entropie ligne 10, mais rate `SECRET_KEY` ligne 8 à faible entropie). `bandit` analyse le code Python selon les noms de variables (règle `B105` : il repère les variables contenant `SECRET` aux lignes 8 et 10, mais rate `STORAGE_ACCESS_KEY_ID` ligne 9). Les deux outils sont donc complémentaires.
+
+**Preuves :**
+- Sortie de `gitleaks detect -v` : ![Preuve gitleaks](images/gitleaks.png)
+- Sortie de `bandit -r app wsgi.py` : ![Preuve bandit](images/bandit.png)
+
+### Étape 2 : Procédure de remédiation
+
+l'équipe appliquerait la procédure suivante dans cet ordre :
+1. **Révocation immédiate (priorité absolue)** : désactiver/révoquer les clés et jetons exposés auprès du fournisseur, avant même de modifier le code.
+2. **Alerte** : prévenir immédiatement le RSSI et le responsable technique du service concerné.
+3. **Vérification d'usage frauduleux** : auditer les journaux d'accès, d'authentification et la facturation sur toute la période d'exposition dans le dépôt Git.
+4. **Remplacement et externalisation** : générer de nouveaux secrets robustes, les stocker dans un gestionnaire dédié (GitHub Environment Secrets) et les injecter via des variables d'environnement.
+5. **Réécriture de l'historique Git (`git filter-repo` ou BFG)** :
+   - *Avantages* : supprime la trace en clair du secret dans l'historique accessible du dépôt.
+   - *Risques* : modifie tous les SHA de commits (oblige un `git push --force` et oblige chaque membre de l'équipe à réinitialiser sa copie locale).
+   - *Ce que cela ne résout pas* : tout clone local, fork ou cache CI existant conserve l'ancien secret. La réécriture de l'historique ne remplace donc jamais la révocation.
+
+### Étape 3 : Externalisation des secrets
+- Les valeurs en dur dans `app/config.py` (`SECRET_KEY`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`) ont été remplacées par des appels à `os.environ.get("NOM", "")`.
+- Le secret `SECRET_KEY` a été ajouté dans l'environnement GitHub `production` (**Settings > Environments > production > Secrets**) et transmis au conteneur via `-e SECRET_KEY` dans `scripts/deploy.sh` et le bloc `env:` du job `deploy-production` dans `.github/workflows/cd.yml`.
+- Vérification : la suite de tests `pytest` passe toujours sans erreur.
+
+**Preuve :**
+- Secret `SECRET_KEY` configuré dans GitHub Environments : ![Secret GitHub production](images/jour3-etape3-secret-github.png)
+- validation de pytest: ![pytest](images/jour3py.png)
+
+### Étape 4 : gitleaks en CI et en pre-commit
+- Le job `secrets` a été ajouté dans `.github/workflows/security.yml` avec `fetch-depth: 0` pour analyser l'intégralité de l'historique Git.
+- **Pourquoi le job échoue-t-il même après retrait des secrets ?** Parce que les secrets retirés du code actuel existent toujours dans l'historique des commits précédents (`7c6efff...`). Comme `gitleaks` scanne tout l'historique (`fetch-depth: 0`), il continue de les détecter.
+- Un fichier `.gitleaksignore` a donc été ajouté à la racine avec les deux empreintes (`Fingerprint`) et la date de révocation.
+- Le hook `gitleaks` a été configuré dans `.pre-commit-config.yaml` et installé via `pre-commit install`. Le test de commit contenant un faux jeton `ghp_...` de 36 caractères a bien été bloqué en local.
+
+**Preuves :**
+- Refus du commit par `pre-commit` : ![Refus pre-commit](images/jour3-etape4-precommit.png)
+```bash
+(.venv) hp@BlackHawk:~/vincitasks$ git add .              
+git commit -m "test: faux secret bloque par pre-commit"
+[INFO] Initializing environment for https://github.com/gitleaks/gitleaks.
+[INFO] Installing environment for https://github.com/gitleaks/gitleaks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+Detect hardcoded secrets.................................................Failed
+- hook id: gitleaks
+- exit code: 1
+
+○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+Finding:     TOKEN=REDACTED
+Secret:      REDACTED
+RuleID:      github-pat
+Entropy:     3.646439
+File:        test-secret.txt
+Line:        1
+Fingerprint: test-secret.txt:github-pat:1
+
+Finding:     ...GE_ACCESS_KEY_ID = "REDACTED"
+Secret:      REDACTED
+RuleID:      aws-access-token
+Entropy:     3.408695
+File:        app/config.py_back
+Line:        9
+Fingerprint: app/config.py_back:aws-access-token:9
+
+Finding:     STORAGE_SECRET_ACCESS_KEY = "REDACTED"
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     5.131556
+File:        app/config.py_back
+Line:        10
+Fingerprint: app/config.py_back:generic-api-key:10
+
+Finding:     ...pp/config.py:10` : `STORAGE_SECRET_ACCESS_KEY = "REDACTED"` (Low)
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     5.131556
+File:        RAPPORT.md
+Line:        267
+Fingerprint: RAPPORT.md:generic-api-key:267
+
+12:11PM INF 1 commits scanned.
+12:11PM INF scan completed in 17.5ms
+12:11PM WRN leaks found: 4
+
+```
+- Activation de code security :  ![code security](images/codesec.png)
+- Job `Secrets (gitleaks)` dans GitHub Actions : ![Job gitleaks CI](images/jour3-etape4-gitleaks-ci.png)
+
+
 ## Jour 4 – DAST, non-régression, performance du pipeline
