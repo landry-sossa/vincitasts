@@ -356,8 +356,22 @@ Fingerprint: RAPPORT.md:generic-api-key:267
 12:11PM WRN leaks found: 4
 
 ```
-- Activation de code security :  ![code security](images/codesec.png)
+- Activation de code security :  ![code security](images/codesecu.png)
+
+**Validation après nettoyage et masquage des secrets :**
+Lors de la tentative de commit, le hook `pre-commit` (`gitleaks`) a bloqué l'opération car il a détecté deux fuites résiduelles : le fichier de sauvegarde `app/config.py_back` (lignes 9 et 10) et la valeur en clair de `STORAGE_SECRET_ACCESS_KEY` recopiée dans `RAPPORT.md` (ligne 267). Après suppression du fichier `app/config.py_back` et masquage du secret par `<REDACTED>` dans le rapport, le commit a été accepté par `gitleaks` et le job CI est passé au vert.
+
+![Preuve gitleaks CI et commit au vert](images/gitleakpass.png) 
+
+
 - Job `Secrets (gitleaks)` dans GitHub Actions : ![Job gitleaks CI](images/jour3-etape4-gitleaks-ci.png)
+
+### Étape 5 : Durcissement des workflows
+Tous les workflows (`.github/workflows/ci.yml`, `cd.yml`, `rollback.yml`, `security.yml`) ont été durcis selon le principe de moindre privilège :
+- Ajout de `permissions: {}` au niveau global de chaque workflow, puis attribution explicite des seuls droits requis job par job.
+- Ajout de `persist-credentials: false` sur tous les `actions/checkout` ne nécessitant pas d'écrire dans le dépôt.
+- Épinglage de `actions/checkout` et `actions/setup-python` sur leur SHA de commit complet (avec la version en commentaire).
+- Vérification qu'aucune instruction `run:` n'utilise directement `${{ github.event... }}` (`grep -rn "github\.event" .github/workflows/` sans résultat).
 
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
