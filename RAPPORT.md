@@ -622,15 +622,13 @@ J'ai complété `.github/workflows/security.yml` avec les déclencheurs `push` s
 
 **Résultats obtenus après l'exécution GitHub :**
 
-> Remplacer les lignes ci-dessous par les résultats exacts relevés dans Actions et dans Code scanning.
-
 | Outil | Résultat attendu | Sévérité | Fichier / composant | Statut |
 | :--- | :--- | :--- | :--- | :--- |
-| Gitleaks | Aucun nouveau secret après scan complet | Critique | Historique Git | À confirmer par GitHub Actions |
-| Semgrep | Résultats semgrep dans Code Scanning | Moyenne+ | Code applicatif | À confirmer par GitHub Actions |
-| Bandit | Résultats éventuels bloquants | Moyenne+ | `app/` et `wsgi.py` | À confirmer par GitHub Actions |
-| pip-audit | CVE des dépendances Python corrigibles | Haute/Critique | `requirements.txt` | À confirmer par GitHub Actions |
-| Trivy | CVE système de fichiers et image | Haute/Critique | Dépendances et image | À confirmer par GitHub Actions |
+| Gitleaks | Aucun nouveau secret après scan complet | Critique | Historique Git | À confirmer avec la capture du job |
+| Semgrep | Résultats Semgrep à relever dans Code scanning | Moyenne+ | Code applicatif | À confirmer avec la capture du job |
+| Bandit | B108 : utilisation du répertoire temporaire `/tmp/vincitasks.db` | Moyenne | `app/config.py`, `DB_PATH` | Bloquant — échec du job |
+| pip-audit | 25 vulnérabilités connues dans 4 paquets | Sévérité à relever depuis les CVE | `requirements.txt` | Bloquant — échec du job |
+| Trivy | Résultat du scan système de fichiers à relever | Haute/Critique | Dépendances et système de fichiers | À confirmer avec la capture du scan |
 
 **Preuves :**
 - Exécution complète du workflow Security : ![Workflow Security](images/jour3-etape7-security-actions.png)
@@ -639,6 +637,24 @@ J'ai complété `.github/workflows/security.yml` avec les déclencheurs `push` s
 - Résultats Bandit : ![Bandit](images/jour3-etape7-bandit.png)
 - Résultats pip-audit et Trivy : ![SCA](images/jour3-etape7-sca.png)
 - Résultats du scan d'image et du SBOM : ![Image et SBOM](images/jour3-etape7-image-sbom.png)
+- Résumé Trivy de l'image : ![Résumé Trivy](images/jour3-etape7-image-sbom1.png)
+
+
+Le job Bandit a échoué avec une anomalie `B108` de sévérité moyenne. Bandit signale l'utilisation de `/tmp/vincitasks.db` dans `app/config.py` comme emplacement temporaire codé en dur. L'identifiant CWE associé est `CWE-377` (utilisation incorrecte d'un répertoire temporaire). Cette anomalie est bloquante car elle atteint le seuil moyen demandé par la configuration `--severity-level medium`.
+
+Le job SCA a également échoué dans son étape `pip-audit -r requirements.txt`. Le rapport GitHub indique 25 vulnérabilités connues dans 4 paquets. Les paquets concernés sont Flask, Werkzeug, Jinja2 et requests. Les versions corrigées proposées par pip-audit sont respectivement incluses dans le résultat GitHub et doivent être recopiées dans `requirements.txt` lors de l'Étape 10.
+
+Le job Image a échoué lors du scan Trivy avec `total: 11 (HIGH: 11, CRITICAL: 0)`. Les vulnérabilités visibles concernent notamment les composants Debian `libc-bin`, `libc6`, `libssl3`, `login.defs`, `openssl` et `openssl-provider-legacy`. Les CVE visibles dans la capture comprennent notamment `CVE-2026-136270`, `CVE-2026-107494`, `CVE-2026-124709`, `CVE-2026-124851`, `CVE-2026-150246`, `CVE-2026-167494` et plusieurs occurrences récurrentes de `CVE-2026-107494`. Trivy indique des versions corrigées sur certaines bibliothèques, notamment `libc6` en `2.41-12+deb13u6`, `libssl3` en `3.5.10-1+deb13u1` et `login.defs` en `1.5.7+dfsg-1`.
+
+Le résumé rapporte 11 vulnérabilités sur l'image `vincitasks:test`, de base Debian 13, et aucune vulnérabilité Python supplémentaire sur les paquets Python affichés dans ce résumé. L'étape de génération du SBOM a malgré tout été prévue pour produire `vincitasks-sbom.cdx.json`, puis archiver cet artifact avec une conservation de 90 jours.
+
+**Détail visible dans pip-audit :**
+- Flask : versions installées `3.0.3`, `Fix Versions : 3.1.3`
+- Werkzeug : versions installées `3.0.3`, `Fix Versions : 3.1.6`
+- Jinja2 : versions installées `3.1.4`, `Fix Versions : 3.1.6`
+- requests : versions installées `2.31.0`, `Fix Versions : 2.32.4` ou supérieure
+
+Ces informations doivent être confirmées avec les identifiants CVE exacts issus du rapport pip-audit ou des PR Dependabot avant les modifications finales.
 
 ### Étape 8 : Contrôles obligatoires
 
