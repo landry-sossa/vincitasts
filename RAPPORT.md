@@ -664,6 +664,8 @@ J'ai configuré la branche `main` comme branche protégée. J'ai ajouté les job
 - Règle de protection de la branche `main` : ![Branch protection](images/jour3-etape8-branch-protection.png)
 - Résultat du workflow associé à la vérification des status checks : ![Status checks](images/jour3-etape8-status-checks.png)
 
+La pull request `feat(securite): ajouter les contrôles Jour 3` ouvre la branche `jour3/etape1` vers `main` et affiche trois contrôles requis en échec : `Security / Image (Trivy + SBOM)`, `Security / SAST (Bandit)` et `Security / SCA (pip-audit + Trivy)`. Les contrôles CI restent réussis : lint Ruff et tests Python 3.11 / 3.12. Ces résultats bloquent actuellement le bouton de fusion, ce qui confirme que les contrôles obligatoires de sécurité sont appliqués sur la branche `main`.
+
 ### Étape 9 : Corrections de non-régression
 
 J'ai placé les corrections dans `app/routes.py` et `wsgi.py`, accompagnées de tests dans `tests/test_security.py`. Elles ont été développées sur une branche dédiée `fix/securite`, puis validées par les tests.
