@@ -105,6 +105,8 @@ jobs:
 
       - name: Déploiement en production
         run: bash scripts/deploy.sh production "${{ needs.image.outputs.image_digest }}"
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
 
       - name: Test de fumée en production
         run: bash scripts/smoke-test.sh "${{ needs.image.outputs.version }}"

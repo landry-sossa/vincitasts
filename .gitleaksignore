@@ -1,0 +1,3 @@
+# Secrets factices de TP retirés de app/config.py et révoqués le 17/12/2026
+7c6efff7cd6cd4f6f10c474b6db52971e611d8b5:app/config.py:aws-access-token:9
+7c6efff7cd6cd4f6f10c474b6db52971e611d8b5:app/config.py:generic-api-key:10
