@@ -1,0 +1,17 @@
+services:
+  vincitasks:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: "1.1.0-local"
+    image: vincitasks:local
+    container_name: vincitasks-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - vincitasks-data:/tmp
+    restart: unless-stopped
+
+volumes:
+  vincitasks-data:
