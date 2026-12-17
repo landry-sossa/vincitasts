@@ -635,6 +635,7 @@ J'ai complété `.github/workflows/security.yml` avec les déclencheurs `push` s
 - Résultats Gitleaks : ![Gitleaks](images/jour3-etape7-secrets.png)
 - Résultats Semgrep : ![Semgrep](images/jour3-etape7-semgrep.png)
 - Résultats Bandit : ![Bandit](images/jour3-etape7-bandit.png)
+- Résultats Bandit après remédiation : ![Bandit vert](images/jour3-etape9-bandit-vert.png)
 - Résultats pip-audit et Trivy : ![SCA](images/jour3-etape7-sca.png)
 - Résultats du scan d'image et du SBOM : ![Image et SBOM](images/jour3-etape7-image-sbom.png)
 - Résumé Trivy de l'image : ![Résumé Trivy](images/jour3-etape7-image-sbom1.png)
@@ -682,6 +683,8 @@ Validation locale après correction : `12 passed` avec `pytest -q`; `ruff check`
 **Preuves à ajouter :**
 - Échec initial des tests de non-régression sur l'ancien code : ![Tests en échec](images/jour3-etape9-tests-rouge.png)
 - Tests verts après les corrections : ![Tests verts](images/jour3-etape9-tests-vert.png)
+- Tests verts après les corrections : ![Tests](images/jour3-etape9-tests1-vert.png)
+- Tests verts après les corrections : ![Tests verts](images/jour3-etape9-tests2-vert.png)
 - Résultats Bandit après correction : ![Bandit vert](images/jour3-etape9-bandit-vert.png)
 
 ### Étape 10 : Mise à jour des dépendances
