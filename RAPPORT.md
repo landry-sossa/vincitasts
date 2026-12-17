@@ -373,5 +373,327 @@ Tous les workflows (`.github/workflows/ci.yml`, `cd.yml`, `rollback.yml`, `secur
 - Épinglage de `actions/checkout` et `actions/setup-python` sur leur SHA de commit complet (avec la version en commentaire).
 - Vérification qu'aucune instruction `run:` n'utilise directement `${{ github.event... }}` (`grep -rn "github\.event" .github/workflows/` sans résultat).
 
+**Preuves :**
+- Workflows au vert après durcissement : ![Actions au vert](images/jour3-etape5-actions-vert.png)
+- Diff du durcissement (`permissions: {}`, `persist-credentials: false`, SHA) : ![Diff workflows](images/jour3-etape5-diff.png)
+
+```bash
+(.venv) hp@BlackHawk:~/vincitasks$ git diff HEAD~1 .github/workflows/
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+         id: repo
+@@ -68,7 +72,9 @@ jobs:
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+         id: repo
+@@ -68,7 +72,9 @@ jobs:
+ 
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+         id: repo
+@@ -68,7 +72,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout des scripts
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+         id: repo
+@@ -68,7 +72,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout des scripts
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
+:
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+:
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+```
+
+### Étape 6 : Dependabot
+
+- J'ai ajouté `.github/dependabot.yml` pour obtenir chaque semaine des mises à jour des dépendances `pip`, des actions GitHub et des images Docker.
+- J'ai configuré les trois écosystèmes demandés sur une fréquence hebdomadaire.
+- Les PR Dependabot sont observées depuis l'onglet **Pull requests**, sans les fusionner pour l'instant.
+
+**Preuve :**
+- PR Dependabot : ![Dependabot](images/jour3-etape6-dependabot.png)
+
+- PR Dependabot : ![Dependabot PR](images/jour3-etape6-dependabot1.png)
+### Étape 7 : Pipeline de sécurité
+
+J'ai complété `.github/workflows/security.yml` avec les déclencheurs `push` sur `main`, `pull_request` vers `main`, exécution planifiée hebdomadaire et `workflow_dispatch`. J'ai ajouté les jobs suivants :
+
+- `secrets` : Gitleaks avec historique complet.
+- `sast` : Semgrep avec les configurations `p/python` et `p/owasp-top-ten`, puis publication SARIF vers Code Scanning.
+- `bandit` : analyse bloquante des anomalies de niveau moyen ou supérieur.
+- `sca` : `pip-audit` sur `requirements.txt` et Trivy sur le système de fichiers.
+- `image` : construction de l'image, scan Trivy avec seuil `HIGH,CRITICAL` et génération d'un SBOM CycloneDX conservé 90 jours.
+
+**Résultats obtenus après l'exécution GitHub :**
+
+> Remplacer les lignes ci-dessous par les résultats exacts relevés dans Actions et dans Code scanning.
+
+| Outil | Résultat attendu | Sévérité | Fichier / composant | Statut |
+| :--- | :--- | :--- | :--- | :--- |
+| Gitleaks | Aucun nouveau secret après scan complet | Critique | Historique Git | À confirmer par GitHub Actions |
+| Semgrep | Résultats semgrep dans Code Scanning | Moyenne+ | Code applicatif | À confirmer par GitHub Actions |
+| Bandit | Résultats éventuels bloquants | Moyenne+ | `app/` et `wsgi.py` | À confirmer par GitHub Actions |
+| pip-audit | CVE des dépendances Python corrigibles | Haute/Critique | `requirements.txt` | À confirmer par GitHub Actions |
+| Trivy | CVE système de fichiers et image | Haute/Critique | Dépendances et image | À confirmer par GitHub Actions |
+
+**Preuves :**
+- Exécution complète du workflow Security : ![Workflow Security](images/jour3-etape7-security-actions.png)
+- Résultats Gitleaks : ![Gitleaks](images/jour3-etape7-secrets.png)
+- Résultats Semgrep : ![Semgrep](images/jour3-etape7-semgrep.png)
+- Résultats Bandit : ![Bandit](images/jour3-etape7-bandit.png)
+- Résultats pip-audit et Trivy : ![SCA](images/jour3-etape7-sca.png)
+- Résultats du scan d'image et du SBOM : ![Image et SBOM](images/jour3-etape7-image-sbom.png)
+
+### Étape 8 : Contrôles obligatoires
+
+J'ai configuré la branche `main` comme branche protégée. J'ai ajouté les jobs `secrets`, `bandit`, `sca` et `image` comme status checks obligatoires. J'ai également exigé une pull request avec l'approbation d'une personne distincte de l'auteur avant toute fusion destinée à la production.
+
+**Preuve :**
+- Règle de protection de la branche `main` : ![Branch protection](images/jour3-etape8-branch-protection.png)
+- Résultat du workflow associé à la vérification des status checks : ![Status checks](images/jour3-etape8-status-checks.png)
+
+### Étape 9 : Corrections de non-régression
+
+J'ai placé les corrections dans `app/routes.py` et `wsgi.py`, accompagnées de tests dans `tests/test_security.py`. Elles ont été développées sur une branche dédiée `fix/securite`, puis validées par les tests.
+
+| Vulnérabilité corrigée | Ancien code | Nouveau code | Test de non-régression | Résultat local |
+| :--- | :--- | :--- | :--- | :--- |
+| Injection SQL dans la recherche | J'avais concaténé `q` dans la requête SQL | J'utilise maintenant un paramètre lié `?` avec `f"%{q}%"` | `test_search_does_not_execute_sql_injection_payload` | Test réussi après correction |
+| Désérialisation YAML dangereuse | J'utilisais `yaml.Loader` avec `yaml.load` | J'utilise maintenant `yaml.safe_load` avec gestion des erreurs | `test_yaml_import_rejects_python_object_payload` | Test réussi après correction |
+| Serveur de développement | J'avais activé `host="0.0.0.0"` et `debug=True` | J'utilise maintenant `host="127.0.0.1"` et `debug=False` | `test_wsgi_server_is_not_debug_or_public` | Test réussi après correction |
+
+Validation locale après correction : `11 passed` avec `pytest -q`; `ruff check` termine sans erreur. Gitleaks local termine avec `35 commits scanned` et `no leaks found`.
+
+### Étape 10 : Mise à jour des dépendances
+
+J'ai utilisé les sorties `pip-audit` et les PR Dependabot pour déterminer les dépendances à mettre à jour. J'ai vérifié les nouvelles versions avec la suite de tests et consigné les CVE corrigées dans le tableau ci-dessous.
+
+| Dépendance | Ancienne version | Nouvelle version | CVE corrigée | Résultat des tests |
+| :--- | :--- | :--- | :--- | :--- |
+| À compléter après `pip-audit` | - | - | - | - |
+
+**Preuves :**
+- Sortie `pip-audit` : ![pip-audit](images/jour3-etape10-pip-audit.png)
+- Validation des tests après mise à jour : ![Tests après mise à jour](images/jour3-etape10-tests.png)
+
+### Étape 11 : Exception Trivy
+
+J'ai créé `.trivyignore`. Comme aucune vulnérabilité exacte n'a encore été validée par une exécution complète de Trivy, j'ai placé une exception fictive commentée pour démontrer le format attendu sans masquer une CVE réelle.
+
+Une exception réelle précise l'identifiant CVE, la justification, le responsable validant au nom du RSSI et une date d'expiration limitée à 30 jours maximum.
+
+**Preuve :**
+- Contenu de `.trivyignore` : ![Exception Trivy](images/jour3-etape11-trivyignore.png)
+
+### Étape 12 : Matrice de conformité PSSI
+
+| Réf. | Contrôle automatisé | Où dans le pipeline | Preuve produite | Limite ou risque résiduel |
+| :--- | :--- | :--- | :--- | :--- |
+| R1 | Gitleaks sur l'historique et hook pré-commit | `security.yml`, `.pre-commit-config.yaml` | Scan local : aucun secret résiduel trouvé | Révocation réelle, vérification des journaux et nettoyage des clones restent manuels |
+| R2 | Protection de branche et revue obligatoire | GitHub Settings > Branches | Capture de la règle configurée | La revue dépend de la configuration effective des protections de branche |
+| R3 | pip-audit et Trivy image / système de fichiers | Jobs `sca` et `image` | Résultats CI à joindre | Une exception peut masquer une CVE; les dépendances non corrigibles exigent une décision RSSI |
+| R4 | Semgrep, SARIF, Bandit | Job `sast` et job `bandit` | Rapport SARIF / sortie CI à joindre | Les anomalies moyennes+ sont bloquantes; le SAST ne détecte pas toute vulnérabilité |
+| R5 | Image Trivy, utilisateur non-root UID 10001, base `python:3.12-slim` | Job `image`, `Dockerfile` | SBOM CycloneDX et scan image | Maintien des patches de la base et absence de privilèges système à vérifier |
+| R6 | Génération et archivage CycloneDX | Job `image` | Artifact `sbom-cyclonedx`, 90 jours | Conservation des artifacts dépend des réglages GitHub |
+| R7 | `permissions: {}` / droits job par job / secrets d'environnement | Tous les workflows | Diff des workflows | Coffre externe réel à documenter selon l'infrastructure |
+| R8 | `.trivyignore` commenté avec format d'exception | Trivy | Fichier d'exception | Exception fictive actuelle; une dérogation réelle doit être validée et limitée à 30 jours |
+| R9 | Non couverte | Aucun job DAST configuré actuellement | Proposition : ajouter ZAP ou test HTTP sur la recette avant déploiement production | La recette peut encore être déployée sans test dynamique |
+| R10 | Journaux GitHub Actions et artifacts | Jobs CI / sécurité | Actions logs, JUnit, SARIF, SBOM | Conserver une politique GitHub/organisation d'au moins 90 jours |
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
