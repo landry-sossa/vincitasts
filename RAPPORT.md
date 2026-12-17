@@ -243,8 +243,15 @@ Deux actions peuvent réduire ce temps :
 
 
 ### Bonus
+### Remplacer le tag manuel par release-please
+![Preuve:](images/preuve2.png)
+
+
 ### création de docker compose et test
 ![Docker compose test:](images/compose.png)
+
+### Rédaction du manifeste Kubernetes (Deployment + Service) 
+voir : k8s/deployment.yaml
 
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
