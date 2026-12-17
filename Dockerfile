@@ -11,12 +11,14 @@ FROM python:3.12-slim
 # Argument de build transmis en variable d'environnement
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION} \
-    VINCITASKS_DB=/tmp/vincitasks.db \
+    VINCITASKS_DB=/app/data/vincitasks.db \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 # Création de l'utilisateur non-root UID 10001
-RUN useradd --uid 10001 --create-home --shell /bin/bash appuser
+RUN useradd --uid 10001 --create-home --shell /bin/bash appuser \
+    && mkdir -p /app/data \
+    && chown 10001:10001 /app/data
 
 WORKDIR /app
 

@@ -6,4 +6,4 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "")
     STORAGE_ACCESS_KEY_ID = os.environ.get("STORAGE_ACCESS_KEY_ID", "")
     STORAGE_SECRET_ACCESS_KEY = os.environ.get("STORAGE_SECRET_ACCESS_KEY", "")
-    DB_PATH = os.environ.get("VINCITASKS_DB", "/tmp/vincitasks.db")
+    DB_PATH = os.environ.get("VINCITASKS_DB", "vincitasks.db")

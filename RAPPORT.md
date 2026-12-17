@@ -675,8 +675,14 @@ J'ai placé les corrections dans `app/routes.py` et `wsgi.py`, accompagnées de 
 | Injection SQL dans la recherche | J'avais concaténé `q` dans la requête SQL | J'utilise maintenant un paramètre lié `?` avec `f"%{q}%"` | `test_search_does_not_execute_sql_injection_payload` | Test réussi après correction |
 | Désérialisation YAML dangereuse | J'utilisais `yaml.Loader` avec `yaml.load` | J'utilise maintenant `yaml.safe_load` avec gestion des erreurs | `test_yaml_import_rejects_python_object_payload` | Test réussi après correction |
 | Serveur de développement | J'avais activé `host="0.0.0.0"` et `debug=True` | J'utilise maintenant `host="127.0.0.1"` et `debug=False` | `test_wsgi_server_is_not_debug_or_public` | Test réussi après correction |
+| Chemin de base SQLite temporaire | J'utilisais `/tmp/vincitasks.db` | J'utilise `vincitasks.db` en local et `/app/data/vincitasks.db` dans l'image Docker avec le dossier créé pour l'utilisateur non-root | `test_database_path_is_not_hardcoded_in_tmp` | Test réussi après correction |
 
-Validation locale après correction : `11 passed` avec `pytest -q`; `ruff check` termine sans erreur. Gitleaks local termine avec `35 commits scanned` et `no leaks found`.
+Validation locale après correction : `12 passed` avec `pytest -q`; `ruff check` termine sans erreur. Gitleaks local termine avec `53 commits scanned` et `no leaks found`. Bandit ne remonte plus l'anomalie `B108` sur `/tmp/vincitasks.db`.
+
+**Preuves à ajouter :**
+- Échec initial des tests de non-régression sur l'ancien code : ![Tests en échec](images/jour3-etape9-tests-rouge.png)
+- Tests verts après les corrections : ![Tests verts](images/jour3-etape9-tests-vert.png)
+- Résultats Bandit après correction : ![Bandit vert](images/jour3-etape9-bandit-vert.png)
 
 ### Étape 10 : Mise à jour des dépendances
 

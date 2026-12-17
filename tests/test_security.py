@@ -19,3 +19,8 @@ def test_wsgi_server_is_not_debug_or_public():
     source = open("wsgi.py", encoding="utf-8").read()
     assert "debug=True" not in source
     assert 'host="0.0.0.0"' not in source
+
+
+def test_database_path_is_not_hardcoded_in_tmp():
+    source = open("app/config.py", encoding="utf-8").read()
+    assert "/tmp/vincitasks.db" not in source
