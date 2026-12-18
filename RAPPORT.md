@@ -198,6 +198,10 @@ L'environnement `production` est protégé par une règle de revue obligatoire. 
 
 Le job `deploy-recette` déploie l'image par digest sur le runner GitHub puis exécute `smoke-test.sh`. Le job `deploy-production` est lancé uniquement après le succès de la recette, déploie la même image par digest et publie un résumé contenant l'image, la version, le commit et l'auteur.
 
+**Correction découverte après le merge sur `main` :**
+
+Le workflow CD a révélé une erreur qui n'était pas visible dans les tests ni dans le pipeline Security : Gunicorn démarrait, puis échouait lors de l'initialisation SQLite avec `KeyError: 'DATABASE'`. Le module `app/db.py` demandait `current_app.config["DATABASE"]`, alors que `app/config.py` exposait uniquement `DB_PATH`. J'ai ajouté l'attribut `DATABASE = DB_PATH` dans la configuration. La validation locale a confirmé `13 passed`, puis le démarrage de l'image corrigée a répondu en `HTTP 200` sur `/health` avec `{"status":"ok","version":"diagnostic"}`.
+
 **Capture de l'attente d'approbation :**
 
 ![Attente d'approbation production](images/jour2-attente-production.png)

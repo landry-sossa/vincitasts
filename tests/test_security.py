@@ -24,3 +24,9 @@ def test_wsgi_server_is_not_debug_or_public():
 def test_database_path_is_not_hardcoded_in_tmp():
     source = open("app/config.py", encoding="utf-8").read()
     assert "/tmp/vincitasks.db" not in source
+
+
+def test_database_config_is_exposed_to_sqlite():
+    from app.config import Config
+
+    assert Config.DATABASE == Config.DB_PATH
