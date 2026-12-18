@@ -8,6 +8,12 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 # --- Étape 2 : Image finale légère ---
 FROM python:3.12-slim
 
+# Mettre à jour les paquets système avant d'installer l'application
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
 # Argument de build transmis en variable d'environnement
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION} \
