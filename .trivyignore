@@ -1,2 +1,5 @@
-# Fictitious exception for PSSI R8 demonstration.
-# Format: CVE-YYYY-NNNNN
+# Exception fictive pour demonstration de la PSSI R8. Ne masque aucune CVE reelle.
+# Identifiant: CVE-2026-00000
+# Justification: vulnerabilite fictive du TP, aucun correctif applicable dans ce scenario.
+# Valide par: RSSI fictif VinciTasks
+# Date d'expiration: 2027-01-16

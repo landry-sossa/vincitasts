@@ -687,17 +687,55 @@ Validation locale après correction : `12 passed` avec `pytest -q`; `ruff check`
 - Tests verts après les corrections : ![Tests verts](images/jour3-etape9-tests2-vert.png)
 - Résultats Bandit après correction : ![Bandit vert](images/jour3-etape9-bandit-vert.png)
 
+```bash
+(.venv) hp@BlackHawk:~/vincitasks$ git add .                                            
+git diff --cached --stat
+git commit -m "docs: ajouter les preuves des tests Jour 3"
+git push
+ RAPPORT.md                          |   3 +++
+ images/jour3-etape9-bandit-vert.png | Bin 0 -> 187957 bytes
+ images/jour3-etape9-tests-vert.png  | Bin 0 -> 13070 bytes
+ images/jour3-etape9-tests1-vert.png | Bin 0 -> 54709 bytes
+ images/jour3-etape9-tests2-vert.png | Bin 0 -> 17126 bytes
+ 5 files changed, 3 insertions(+)
+Detect hardcoded secrets.................................................Passed
+[fix/securite 74bb0d1] docs: ajouter les preuves des tests Jour 3
+ 5 files changed, 3 insertions(+)
+ create mode 100644 images/jour3-etape9-bandit-vert.png
+ create mode 100644 images/jour3-etape9-tests-vert.png
+ create mode 100644 images/jour3-etape9-tests1-vert.png
+ create mode 100644 images/jour3-etape9-tests2-vert.png
+Enumerating objects: 11, done.
+Counting objects: 100% (11/11), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (8/8), done.
+Writing objects: 100% (8/8), 246.82 KiB | 2.07 MiB/s, done.
+Total 8 (delta 3), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
+remote: 
+remote: GitHub found 27 vulnerabilities on landry-sossa/vincitasts's default branch (25 moderate, 2 low). To find out more, visit:
+remote:      https://github.com/landry-sossa/vincitasts/security/dependabot
+remote: 
+To github.com:landry-sossa/vincitasts.git
+   3a57569..74bb0d1  fix/securite -> fix/securite
+```
+
 ### Étape 10 : Mise à jour des dépendances
 
 J'ai utilisé les sorties `pip-audit` et les PR Dependabot pour déterminer les dépendances à mettre à jour. J'ai vérifié les nouvelles versions avec la suite de tests et consigné les CVE corrigées dans le tableau ci-dessous.
 
 | Dépendance | Ancienne version | Nouvelle version | CVE corrigée | Résultat des tests |
 | :--- | :--- | :--- | :--- | :--- |
-| À compléter après `pip-audit` | - | - | - | - |
+| Flask | 3.0.3 | 3.1.3 | PYSEC-2026-2151 | 12 tests réussis |
+| Werkzeug | 3.0.3 | 3.1.9 | PYSEC-2026-2045, PYSEC-2026-1860, PYSEC-2026-2046, PYSEC-2026-2044, PYSEC-2026-2320, PYSEC-2026-3417, PYSEC-2026-4312 | 12 tests réussis |
+| Jinja2 | 3.1.4 | 3.1.6 | PYSEC-2026-1475, PYSEC-2026-1472, PYSEC-2026-1471 | 12 tests réussis |
+| requests | 2.31.0 | 2.33.0 | PYSEC-2026-1873, PYSEC-2026-1872, PYSEC-2026-2275 | 12 tests réussis |
 
 **Preuves :**
 - Sortie `pip-audit` : ![pip-audit](images/jour3-etape10-pip-audit.png)
 - Validation des tests après mise à jour : ![Tests après mise à jour](images/jour3-etape10-tests.png)
+
+Validation locale : `./.venv/bin/python -m pip_audit -r requirements.txt` a terminé avec `No known vulnerabilities found`. La suite `./.venv/bin/pytest -q` a terminé avec `12 passed in 0.96s` sous Python 3.12.3.
 
 ### Étape 11 : Exception Trivy
 
@@ -709,6 +747,9 @@ Une exception réelle précise l'identifiant CVE, la justification, le responsab
 - Contenu de `.trivyignore` : ![Exception Trivy](images/jour3-etape11-trivyignore.png)
 
 ### Étape 12 : Matrice de conformité PSSI
+
+**Preuve :**
+- Synthèse de la matrice : ![Matrice PSSI](images/jour3-etape12-matrice-pssi.png)
 
 | Réf. | Contrôle automatisé | Où dans le pipeline | Preuve produite | Limite ou risque résiduel |
 | :--- | :--- | :--- | :--- | :--- |
