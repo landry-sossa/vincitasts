@@ -1,4 +1,4 @@
-# Rapport de TP – CI/CD M1
+# Rapport de TP CI/CD M1
 
 Nom(s) : SOSSA  landry 
 Dépôt : https://github.com/landry-sossa/vincitasts
@@ -6,7 +6,7 @@ Dépôt : https://github.com/landry-sossa/vincitasts
 
 ## Jour 0 - verification du bon fonctionnnement de l'app
 ![Test Python](images/test.png)
-## Jour 1 – Contrôle des changements et premier pipeline
+## Jour 1 Contrôle des changements et premier pipeline
 
 ### 1. Règles de protection de la branche `main`
 
@@ -81,8 +81,8 @@ Cette durée est importante parce qu’elle mesure la rapidité du retour d’in
 | Exécution | Durée de `pip install` 3.11|  Durée de `pip install` 3.12|
 |---|---|---:|
 | Sans cache |7s |4s | 
-| Premier passage avec cache | | |
-| Deuxième passage avec cache | | |
+| Premier passage avec cache |4s | 4s|
+| Deuxième passage avec cache | 4s| 4s|
 
 ![Preuve sans cache 3.11](images/sans_cache.png)
 
@@ -104,7 +104,7 @@ Cette durée est importante parce qu’elle mesure la rapidité du retour d’in
 
 ### Difficultés rencontrées
 
-## Jour 2 – Build, versionnement et déploiement continu
+## Jour 2 Build, versionnement et déploiement continu
 
 ### 1. Conteneurisation de VinciTasks
 
@@ -253,7 +253,7 @@ Deux actions peuvent réduire ce temps :
 ### Rédaction du manifeste Kubernetes (Deployment + Service) 
 voir : k8s/deployment.yaml
 
-## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
+## Jour 3 Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ### Étape 1 : Inventaire des secrets
 
@@ -373,5 +373,414 @@ Tous les workflows (`.github/workflows/ci.yml`, `cd.yml`, `rollback.yml`, `secur
 - Épinglage de `actions/checkout` et `actions/setup-python` sur leur SHA de commit complet (avec la version en commentaire).
 - Vérification qu'aucune instruction `run:` n'utilise directement `${{ github.event... }}` (`grep -rn "github\.event" .github/workflows/` sans résultat).
 
+**Preuves :**
+- Workflows au vert après durcissement : ![Actions au vert](images/jour3-etape5-actions-vert.png)
+- Diff du durcissement (`permissions: {}`, `persist-credentials: false`, SHA) : ![Diff workflows](images/jour3-etape5-diff.png)
 
-## Jour 4 – DAST, non-régression, performance du pipeline
+```bash
+(.venv) hp@BlackHawk:~/vincitasks$ git diff HEAD~1 .github/workflows/
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+         id: repo
+@@ -68,7 +72,9 @@ jobs:
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+         id: repo
+@@ -68,7 +72,9 @@ jobs:
+ 
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+         id: repo
+@@ -68,7 +72,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout des scripts
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+:...skipping...
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+         id: repo
+@@ -68,7 +72,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout des scripts
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
+:
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+     name: Build & Push Image
+@@ -19,7 +21,9 @@ jobs:
+ 
+     steps:
+       - name: Checkout du code
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
+ 
+       - name: Nom du dépôt en minuscules
+:
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 0682df5..d8c6d4b 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -6,6 +6,8 @@ on:
+     tags:
+       - "v*.*.*"
+ 
++permissions: {}
++
+ jobs:
+   image:
+```
+
+### Étape 6 : Dependabot
+
+- J'ai ajouté `.github/dependabot.yml` pour obtenir chaque semaine des mises à jour des dépendances `pip`, des actions GitHub et des images Docker.
+- J'ai configuré les trois écosystèmes demandés sur une fréquence hebdomadaire.
+- Les PR Dependabot sont observées depuis l'onglet **Pull requests**, sans les fusionner pour l'instant.
+
+**Preuve :**
+- PR Dependabot : ![Dependabot](images/jour3-etape6-dependabot.png)
+
+- PR Dependabot : ![Dependabot PR](images/jour3-etape6-dependabot1.png)
+### Étape 7 : Pipeline de sécurité
+
+J'ai complété `.github/workflows/security.yml` avec les déclencheurs `push` sur `main`, `pull_request` vers `main`, exécution planifiée hebdomadaire et `workflow_dispatch`. J'ai ajouté les jobs suivants :
+
+- `secrets` : Gitleaks avec historique complet.
+- `sast` : Semgrep avec les configurations `p/python` et `p/owasp-top-ten`, puis publication SARIF vers Code Scanning.
+- `bandit` : analyse bloquante des anomalies de niveau moyen ou supérieur.
+- `sca` : `pip-audit` sur `requirements.txt` et Trivy sur le système de fichiers.
+- `image` : construction de l'image, scan Trivy avec seuil `HIGH,CRITICAL` et génération d'un SBOM CycloneDX conservé 90 jours.
+
+**Résultats obtenus après l'exécution GitHub :**
+
+| Outil | Résultat attendu | Sévérité | Fichier / composant | Statut |
+| :--- | :--- | :--- | :--- | :--- |
+| Gitleaks | Aucun nouveau secret après scan complet | Critique | Historique Git | À confirmer avec la capture du job |
+| Semgrep | Résultats Semgrep à relever dans Code scanning | Moyenne+ | Code applicatif | À confirmer avec la capture du job |
+| Bandit | B108 : utilisation du répertoire temporaire `/tmp/vincitasks.db` | Moyenne | `app/config.py`, `DB_PATH` | Bloquant — échec du job |
+| pip-audit | 25 vulnérabilités connues dans 4 paquets | Sévérité à relever depuis les CVE | `requirements.txt` | Bloquant — échec du job |
+| Trivy | Résultat du scan système de fichiers à relever | Haute/Critique | Dépendances et système de fichiers | À confirmer avec la capture du scan |
+
+**Preuves :**
+- Exécution complète du workflow Security : ![Workflow Security](images/jour3-etape7-security-actions.png)
+- Résultats Gitleaks : ![Gitleaks](images/jour3-etape7-secrets.png)
+- Résultats Semgrep : ![Semgrep](images/jour3-etape7-semgrep.png)
+- Résultats Bandit : ![Bandit](images/jour3-etape7-bandit.png)
+- Résultats Bandit après remédiation : ![Bandit vert](images/jour3-etape9-bandit-vert.png)
+- Résultats pip-audit et Trivy : ![SCA](images/jour3-etape7-sca.png)
+- Résultats du scan d'image et du SBOM : ![Image et SBOM](images/jour3-etape7-image-sbom.png)
+- Résumé Trivy de l'image : ![Résumé Trivy](images/jour3-etape7-image-sbom1.png)
+
+
+Le job Bandit a échoué avec une anomalie `B108` de sévérité moyenne. Bandit signale l'utilisation de `/tmp/vincitasks.db` dans `app/config.py` comme emplacement temporaire codé en dur. L'identifiant CWE associé est `CWE-377` (utilisation incorrecte d'un répertoire temporaire). Cette anomalie est bloquante car elle atteint le seuil moyen demandé par la configuration `--severity-level medium`.
+
+Le job SCA a également échoué dans son étape `pip-audit -r requirements.txt`. Le rapport GitHub indique 25 vulnérabilités connues dans 4 paquets. Les paquets concernés sont Flask, Werkzeug, Jinja2 et requests. Les versions corrigées proposées par pip-audit sont respectivement incluses dans le résultat GitHub et doivent être recopiées dans `requirements.txt` lors de l'Étape 10.
+
+Le job Image a échoué lors du scan Trivy avec `total: 11 (HIGH: 11, CRITICAL: 0)`. Les vulnérabilités visibles concernent notamment les composants Debian `libc-bin`, `libc6`, `libssl3`, `login.defs`, `openssl` et `openssl-provider-legacy`. Les CVE visibles dans la capture comprennent notamment `CVE-2026-136270`, `CVE-2026-107494`, `CVE-2026-124709`, `CVE-2026-124851`, `CVE-2026-150246`, `CVE-2026-167494` et plusieurs occurrences récurrentes de `CVE-2026-107494`. Trivy indique des versions corrigées sur certaines bibliothèques, notamment `libc6` en `2.41-12+deb13u6`, `libssl3` en `3.5.10-1+deb13u1` et `login.defs` en `1.5.7+dfsg-1`.
+
+Le résumé rapporte 11 vulnérabilités sur l'image `vincitasks:test`, de base Debian 13, et aucune vulnérabilité Python supplémentaire sur les paquets Python affichés dans ce résumé. L'étape de génération du SBOM a malgré tout été prévue pour produire `vincitasks-sbom.cdx.json`, puis archiver cet artifact avec une conservation de 90 jours.
+
+**Correction de la vulnérabilité système de l'image :**
+
+Le scan initial de l'image a montré que le `Dockerfile` utilisait une base Debian qui pouvait contenir des paquets système vulnérables même lorsque les dépendances Python étaient mises à jour. J'ai donc ajouté, dans l'image finale, une mise à jour système avant la copie de l'application :
+
+```dockerfile
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+Cette modification a été validée avec le commit `3420036 fix(securite): mettre a jour les paquets systeme de l'image`. Le scan GitHub Actions suivant a terminé avec succès : le tableau Trivy affiche `vincitasks:test (debian 13)` et les paquets Python analysés, tous avec `0` vulnérabilité. Le job `Image (Trivy + SBOM)` est donc devenu vert dans GitHub Actions.
+
+**Preuve GitHub après correction :**
+- Capture du scan image vert : ![Image Trivy verte](images/jour3-etape12-image-trivy.png)
+- Exécution vérifiée : workflow `Security`, branche `fix/securite`, tous les jobs verts, dont `Image (Trivy + SBOM)`.
+- SBOM téléchargé depuis GitHub Actions : `vincitasks-sbom.cdx.json`.
+- Validation du SBOM : format `CycloneDX` version `1.7`, `104` composants, image `vincitasks:test`, système `Debian 13.8`, généré avec Trivy `0.77.0`.
+
+**Détail visible dans pip-audit :**
+- Flask : versions installées `3.0.3`, `Fix Versions : 3.1.3`
+- Werkzeug : versions installées `3.0.3`, `Fix Versions : 3.1.6`
+- Jinja2 : versions installées `3.1.4`, `Fix Versions : 3.1.6`
+- requests : versions installées `2.31.0`, `Fix Versions : 2.32.4` ou supérieure
+
+Ces informations doivent être confirmées avec les identifiants CVE exacts issus du rapport pip-audit ou des PR Dependabot avant les modifications finales.
+
+### Étape 8 : Contrôles obligatoires
+
+J'ai configuré la branche `main` comme branche protégée. J'ai ajouté les jobs `secrets`, `bandit`, `sca` et `image` comme status checks obligatoires. J'ai également exigé une pull request avec l'approbation d'une personne distincte de l'auteur avant toute fusion destinée à la production.
+
+**Preuve :**
+- Règle de protection de la branche `main` : ![Branch protection](images/jour3-etape8-branch-protection.png)
+- Résultat du workflow associé à la vérification des status checks : ![Status checks](images/jour3-etape8-status-checks.png)
+
+La pull request `feat(securite): ajouter les contrôles Jour 3` ouvre la branche `jour3/etape1` vers `main` et affiche trois contrôles requis en échec : `Security / Image (Trivy + SBOM)`, `Security / SAST (Bandit)` et `Security / SCA (pip-audit + Trivy)`. Les contrôles CI restent réussis : lint Ruff et tests Python 3.11 / 3.12. Ces résultats bloquent actuellement le bouton de fusion, ce qui confirme que les contrôles obligatoires de sécurité sont appliqués sur la branche `main`.
+
+### Étape 9 : Corrections de non-régression
+
+J'ai placé les corrections dans `app/routes.py` et `wsgi.py`, accompagnées de tests dans `tests/test_security.py`. Elles ont été développées sur une branche dédiée `fix/securite`, puis validées par les tests.
+
+| Vulnérabilité corrigée | Ancien code | Nouveau code | Test de non-régression | Résultat local |
+| :--- | :--- | :--- | :--- | :--- |
+| Injection SQL dans la recherche | J'avais concaténé `q` dans la requête SQL | J'utilise maintenant un paramètre lié `?` avec `f"%{q}%"` | `test_search_does_not_execute_sql_injection_payload` | Test réussi après correction |
+| Désérialisation YAML dangereuse | J'utilisais `yaml.Loader` avec `yaml.load` | J'utilise maintenant `yaml.safe_load` avec gestion des erreurs | `test_yaml_import_rejects_python_object_payload` | Test réussi après correction |
+| Serveur de développement | J'avais activé `host="0.0.0.0"` et `debug=True` | J'utilise maintenant `host="127.0.0.1"` et `debug=False` | `test_wsgi_server_is_not_debug_or_public` | Test réussi après correction |
+| Chemin de base SQLite temporaire | J'utilisais `/tmp/vincitasks.db` | J'utilise `vincitasks.db` en local et `/app/data/vincitasks.db` dans l'image Docker avec le dossier créé pour l'utilisateur non-root | `test_database_path_is_not_hardcoded_in_tmp` | Test réussi après correction |
+
+Validation locale après correction : `12 passed` avec `pytest -q`; `ruff check` termine sans erreur. Gitleaks local termine avec `53 commits scanned` et `no leaks found`. Bandit ne remonte plus l'anomalie `B108` sur `/tmp/vincitasks.db`.
+
+**Preuves à ajouter :**
+- Échec initial des tests de non-régression sur l'ancien code : ![Tests en échec](images/jour3-etape9-tests-rouge.png)
+- Tests verts après les corrections : ![Tests verts](images/jour3-etape9-tests-vert.png)
+- Tests verts après les corrections : ![Tests](images/jour3-etape9-tests1-vert.png)
+- Tests verts après les corrections : ![Tests verts](images/jour3-etape9-tests2-vert.png)
+- Résultats Bandit après correction : ![Bandit vert](images/jour3-etape9-bandit-vert.png)
+
+```bash
+(.venv) hp@BlackHawk:~/vincitasks$ git add .                                            
+git diff --cached --stat
+git commit -m "docs: ajouter les preuves des tests Jour 3"
+git push
+ RAPPORT.md                          |   3 +++
+ images/jour3-etape9-bandit-vert.png | Bin 0 -> 187957 bytes
+ images/jour3-etape9-tests-vert.png  | Bin 0 -> 13070 bytes
+ images/jour3-etape9-tests1-vert.png | Bin 0 -> 54709 bytes
+ images/jour3-etape9-tests2-vert.png | Bin 0 -> 17126 bytes
+ 5 files changed, 3 insertions(+)
+Detect hardcoded secrets.................................................Passed
+[fix/securite 74bb0d1] docs: ajouter les preuves des tests Jour 3
+ 5 files changed, 3 insertions(+)
+ create mode 100644 images/jour3-etape9-bandit-vert.png
+ create mode 100644 images/jour3-etape9-tests-vert.png
+ create mode 100644 images/jour3-etape9-tests1-vert.png
+ create mode 100644 images/jour3-etape9-tests2-vert.png
+Enumerating objects: 11, done.
+Counting objects: 100% (11/11), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (8/8), done.
+Writing objects: 100% (8/8), 246.82 KiB | 2.07 MiB/s, done.
+Total 8 (delta 3), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
+remote: 
+remote: GitHub found 27 vulnerabilities on landry-sossa/vincitasts's default branch (25 moderate, 2 low). To find out more, visit:
+remote:      https://github.com/landry-sossa/vincitasts/security/dependabot
+remote: 
+To github.com:landry-sossa/vincitasts.git
+   3a57569..74bb0d1  fix/securite -> fix/securite
+```
+
+### Étape 10 : Mise à jour des dépendances
+
+J'ai utilisé les sorties `pip-audit` et les PR Dependabot pour déterminer les dépendances à mettre à jour. J'ai vérifié les nouvelles versions avec la suite de tests et consigné les CVE corrigées dans le tableau ci-dessous.
+
+| Dépendance | Ancienne version | Nouvelle version | CVE corrigée | Résultat des tests |
+| :--- | :--- | :--- | :--- | :--- |
+| Flask | 3.0.3 | 3.1.3 | PYSEC-2026-2151 | 12 tests réussis |
+| Werkzeug | 3.0.3 | 3.1.9 | PYSEC-2026-2045, PYSEC-2026-1860, PYSEC-2026-2046, PYSEC-2026-2044, PYSEC-2026-2320, PYSEC-2026-3417, PYSEC-2026-4312 | 12 tests réussis |
+| Jinja2 | 3.1.4 | 3.1.6 | PYSEC-2026-1475, PYSEC-2026-1472, PYSEC-2026-1471 | 12 tests réussis |
+| requests | 2.31.0 | 2.33.0 | PYSEC-2026-1873, PYSEC-2026-1872, PYSEC-2026-2275 | 12 tests réussis |
+
+**Preuves :**
+- Sortie `pip-audit` : ![pip-audit](images/jour3-etape10-pip-audit.png)
+- Validation des tests après mise à jour : ![Tests après mise à jour](images/jour3-etape10-tests.png)
+
+Validation locale : `./.venv/bin/python -m pip_audit -r requirements.txt` a terminé avec `No known vulnerabilities found`. La suite `./.venv/bin/pytest -q` a terminé avec `12 passed in 0.96s` sous Python 3.12.3.
+
+### Étape 11 : Exception Trivy
+
+J'ai créé `.trivyignore`. Comme aucune vulnérabilité exacte n'a encore été validée par une exécution complète de Trivy, j'ai placé une exception fictive commentée pour démontrer le format attendu sans masquer une CVE réelle.
+
+Une exception réelle précise l'identifiant CVE, la justification, le responsable validant au nom du RSSI et une date d'expiration limitée à 30 jours maximum.
+
+**Preuve :**
+- Contenu de `.trivyignore` : ![Exception Trivy](images/jour3-etape11-trivyignore.png)
+
+### Étape 12 : Matrice de conformité PSSI
+
+**Preuve :**
+- Synthèse de la matrice : ![Matrice PSSI](images/jour3-etape12-matrice-pssi.png)
+
+| Réf. | Contrôle automatisé | Où dans le pipeline | Preuve produite | Limite ou risque résiduel |
+| :--- | :--- | :--- | :--- | :--- |
+| R1 | Gitleaks sur l'historique et hook pré-commit | `security.yml`, `.pre-commit-config.yaml` | Scan local : aucun secret résiduel trouvé | Révocation réelle, vérification des journaux et nettoyage des clones restent manuels |
+| R2 | Protection de branche et revue obligatoire | GitHub Settings > Branches | Capture de la règle configurée | La revue dépend de la configuration effective des protections de branche |
+| R3 | pip-audit et Trivy image / système de fichiers | Jobs `sca` et `image` | SCA vert et scan image vert après correction | Une exception peut masquer une CVE; les dépendances non corrigibles exigent une décision RSSI |
+| R4 | Semgrep, SARIF, Bandit | Job `sast` et job `bandit` | Workflow GitHub vert après les corrections | Les anomalies moyennes+ sont bloquantes; le SAST ne détecte pas toute vulnérabilité |
+| R5 | Image Trivy, utilisateur non-root UID 10001, base `python:3.12-slim` | Job `image`, `Dockerfile` | Scan Trivy vert : aucune vulnérabilité affichée dans l'image corrigée | Le maintien des mises à jour système reste nécessaire à chaque reconstruction |
+| R6 | Génération et archivage CycloneDX | Job `image` | SBOM `vincitasks-sbom.cdx.json` téléchargé depuis GitHub Actions : CycloneDX 1.7, 104 composants | Conservation des artifacts dépend des réglages GitHub |
+| R7 | `permissions: {}` / droits job par job / secrets d'environnement | Tous les workflows | Diff des workflows | Coffre externe réel à documenter selon l'infrastructure |
+| R8 | `.trivyignore` commenté avec format d'exception | Trivy | Fichier d'exception | Exception fictive actuelle; une dérogation réelle doit être validée et limitée à 30 jours |
+| R9 | Non couverte | Aucun job DAST configuré actuellement | Proposition : ajouter ZAP ou test HTTP sur la recette avant déploiement production | La recette peut encore être déployée sans test dynamique |
+| R10 | Journaux GitHub Actions et artifacts | Jobs CI / sécurité | Actions logs, JUnit, SARIF, SBOM | Conserver une politique GitHub/organisation d'au moins 90 jours |
+
+## Jour 4 DAST, non-régression, performance du pipeline
