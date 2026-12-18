@@ -1,4 +1,4 @@
-# Rapport de TP – CI/CD M1
+# Rapport de TP CI/CD M1
 
 Nom(s) : SOSSA  landry 
 Dépôt : https://github.com/landry-sossa/vincitasts
@@ -6,7 +6,7 @@ Dépôt : https://github.com/landry-sossa/vincitasts
 
 ## Jour 0 - verification du bon fonctionnnement de l'app
 ![Test Python](images/test.png)
-## Jour 1 – Contrôle des changements et premier pipeline
+## Jour 1 Contrôle des changements et premier pipeline
 
 ### 1. Règles de protection de la branche `main`
 
@@ -81,8 +81,8 @@ Cette durée est importante parce qu’elle mesure la rapidité du retour d’in
 | Exécution | Durée de `pip install` 3.11|  Durée de `pip install` 3.12|
 |---|---|---:|
 | Sans cache |7s |4s | 
-| Premier passage avec cache | | |
-| Deuxième passage avec cache | | |
+| Premier passage avec cache |4s | 4s|
+| Deuxième passage avec cache | 4s| 4s|
 
 ![Preuve sans cache 3.11](images/sans_cache.png)
 
@@ -104,7 +104,7 @@ Cette durée est importante parce qu’elle mesure la rapidité du retour d’in
 
 ### Difficultés rencontrées
 
-## Jour 2 – Build, versionnement et déploiement continu
+## Jour 2 Build, versionnement et déploiement continu
 
 ### 1. Conteneurisation de VinciTasks
 
@@ -253,7 +253,7 @@ Deux actions peuvent réduire ce temps :
 ### Rédaction du manifeste Kubernetes (Deployment + Service) 
 voir : k8s/deployment.yaml
 
-## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
+## Jour 3 Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ### Étape 1 : Inventaire des secrets
 
@@ -783,4 +783,4 @@ Une exception réelle précise l'identifiant CVE, la justification, le responsab
 | R9 | Non couverte | Aucun job DAST configuré actuellement | Proposition : ajouter ZAP ou test HTTP sur la recette avant déploiement production | La recette peut encore être déployée sans test dynamique |
 | R10 | Journaux GitHub Actions et artifacts | Jobs CI / sécurité | Actions logs, JUnit, SARIF, SBOM | Conserver une politique GitHub/organisation d'au moins 90 jours |
 
-## Jour 4 – DAST, non-régression, performance du pipeline
+## Jour 4 DAST, non-régression, performance du pipeline
