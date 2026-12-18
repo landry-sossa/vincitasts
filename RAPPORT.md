@@ -649,6 +649,25 @@ Le job Image a échoué lors du scan Trivy avec `total: 11 (HIGH: 11, CRITICAL: 
 
 Le résumé rapporte 11 vulnérabilités sur l'image `vincitasks:test`, de base Debian 13, et aucune vulnérabilité Python supplémentaire sur les paquets Python affichés dans ce résumé. L'étape de génération du SBOM a malgré tout été prévue pour produire `vincitasks-sbom.cdx.json`, puis archiver cet artifact avec une conservation de 90 jours.
 
+**Correction de la vulnérabilité système de l'image :**
+
+Le scan initial de l'image a montré que le `Dockerfile` utilisait une base Debian qui pouvait contenir des paquets système vulnérables même lorsque les dépendances Python étaient mises à jour. J'ai donc ajouté, dans l'image finale, une mise à jour système avant la copie de l'application :
+
+```dockerfile
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+Cette modification a été validée avec le commit `3420036 fix(securite): mettre a jour les paquets systeme de l'image`. Le scan GitHub Actions suivant a terminé avec succès : le tableau Trivy affiche `vincitasks:test (debian 13)` et les paquets Python analysés, tous avec `0` vulnérabilité. Le job `Image (Trivy + SBOM)` est donc devenu vert dans GitHub Actions.
+
+**Preuve GitHub après correction :**
+- Capture du scan image vert : ![Image Trivy verte](images/jour3-etape12-image-trivy.png)
+- Exécution vérifiée : workflow `Security`, branche `fix/securite`, tous les jobs verts, dont `Image (Trivy + SBOM)`.
+- SBOM téléchargé depuis GitHub Actions : `vincitasks-sbom.cdx.json`.
+- Validation du SBOM : format `CycloneDX` version `1.7`, `104` composants, image `vincitasks:test`, système `Debian 13.8`, généré avec Trivy `0.77.0`.
+
 **Détail visible dans pip-audit :**
 - Flask : versions installées `3.0.3`, `Fix Versions : 3.1.3`
 - Werkzeug : versions installées `3.0.3`, `Fix Versions : 3.1.6`
@@ -755,10 +774,10 @@ Une exception réelle précise l'identifiant CVE, la justification, le responsab
 | :--- | :--- | :--- | :--- | :--- |
 | R1 | Gitleaks sur l'historique et hook pré-commit | `security.yml`, `.pre-commit-config.yaml` | Scan local : aucun secret résiduel trouvé | Révocation réelle, vérification des journaux et nettoyage des clones restent manuels |
 | R2 | Protection de branche et revue obligatoire | GitHub Settings > Branches | Capture de la règle configurée | La revue dépend de la configuration effective des protections de branche |
-| R3 | pip-audit et Trivy image / système de fichiers | Jobs `sca` et `image` | Résultats CI à joindre | Une exception peut masquer une CVE; les dépendances non corrigibles exigent une décision RSSI |
-| R4 | Semgrep, SARIF, Bandit | Job `sast` et job `bandit` | Rapport SARIF / sortie CI à joindre | Les anomalies moyennes+ sont bloquantes; le SAST ne détecte pas toute vulnérabilité |
-| R5 | Image Trivy, utilisateur non-root UID 10001, base `python:3.12-slim` | Job `image`, `Dockerfile` | SBOM CycloneDX et scan image | Maintien des patches de la base et absence de privilèges système à vérifier |
-| R6 | Génération et archivage CycloneDX | Job `image` | Artifact `sbom-cyclonedx`, 90 jours | Conservation des artifacts dépend des réglages GitHub |
+| R3 | pip-audit et Trivy image / système de fichiers | Jobs `sca` et `image` | SCA vert et scan image vert après correction | Une exception peut masquer une CVE; les dépendances non corrigibles exigent une décision RSSI |
+| R4 | Semgrep, SARIF, Bandit | Job `sast` et job `bandit` | Workflow GitHub vert après les corrections | Les anomalies moyennes+ sont bloquantes; le SAST ne détecte pas toute vulnérabilité |
+| R5 | Image Trivy, utilisateur non-root UID 10001, base `python:3.12-slim` | Job `image`, `Dockerfile` | Scan Trivy vert : aucune vulnérabilité affichée dans l'image corrigée | Le maintien des mises à jour système reste nécessaire à chaque reconstruction |
+| R6 | Génération et archivage CycloneDX | Job `image` | SBOM `vincitasks-sbom.cdx.json` téléchargé depuis GitHub Actions : CycloneDX 1.7, 104 composants | Conservation des artifacts dépend des réglages GitHub |
 | R7 | `permissions: {}` / droits job par job / secrets d'environnement | Tous les workflows | Diff des workflows | Coffre externe réel à documenter selon l'infrastructure |
 | R8 | `.trivyignore` commenté avec format d'exception | Trivy | Fichier d'exception | Exception fictive actuelle; une dérogation réelle doit être validée et limitée à 30 jours |
 | R9 | Non couverte | Aucun job DAST configuré actuellement | Proposition : ajouter ZAP ou test HTTP sur la recette avant déploiement production | La recette peut encore être déployée sans test dynamique |
